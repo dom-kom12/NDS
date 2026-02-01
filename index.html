@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      // Wyrejestruj stare, uszkodzone wersje przed nową próbą
+      navigator.serviceWorker.getRegistrations().then(registrations => {
+        for(let registration of registrations) {
+          registration.unregister();
+        }
+        
+        // Spróbuj zarejestrować ponownie
+        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+          .then(reg => console.log('SW Registered successfully!', reg))
+          .catch(err => {
+             if (err.name !== 'AbortError') {
+               console.log('SW Registration Failed!', err);
+             }
+          });
+      });
+    });
+  }
+</script>
+    <link rel="manifest" href="manifest.json">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nebula Drift Studios | Library</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #00f2ff;
+            --secondary: #7000ff;
+            --accent: #ff0055;
+            --bg: #050505;
+            --glass: rgba(15, 15, 25, 0.8);
+            --border: rgba(255, 255, 255, 0.1);
+            --neon-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            background-color: var(--bg); 
+            color: #fff; 
+            font-family: 'Rajdhani', sans-serif; 
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .bg-glow {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #0d0d1a 0%, #050505 100%);
+            z-index: -1;
+        }
+        .bg-glow::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: conic-gradient(from 0deg, transparent, var(--secondary), transparent, var(--primary), transparent);
+            animation: rotate 25s linear infinite; opacity: 0.08;
+        }
+
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 8%; background: var(--glass);
+            backdrop-filter: blur(20px); border-bottom: 1px solid var(--border);
+            position: fixed; width: 100%; z-index: 1000;
+        }
+        .logo { 
+            font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 900;
+            background: linear-gradient(to right, var(--primary), #fff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: 2px; text-decoration: none;
+        }
+
+        .audio-ctrl {
+            display: flex; align-items: center; gap: 12px;
+            background: rgba(255,255,255,0.05); padding: 8px 18px;
+            border-radius: 50px; border: 1px solid var(--border);
+            cursor: pointer; transition: 0.3s;
+        }
+        .audio-ctrl:hover { border-color: var(--primary); box-shadow: 0 0 15px rgba(0,242,255,0.2); }
+
+        header {
+            height: 80vh; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; text-align: center;
+            padding: 0 20px; background: radial-gradient(circle, rgba(112, 0, 255, 0.05) 0%, transparent 70%);
+        }
+        header h1 { 
+            font-family: 'Orbitron', sans-serif; font-size: clamp(2.5rem, 10vw, 5.5rem); 
+            text-transform: uppercase; letter-spacing: 8px; margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(0, 242, 255, 0.6), 0 0 60px rgba(112, 0, 255, 0.3);
+            font-weight: 900;
+        }
+        .player-count {
+            color: var(--primary); font-family: 'Orbitron'; letter-spacing: 4px;
+            font-size: 0.9rem; opacity: 0.8; text-transform: uppercase;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 60px 20px; }
+        .section-title { 
+            font-family: 'Orbitron', sans-serif; font-size: 1.8rem; margin-bottom: 60px; 
+            text-align: center; letter-spacing: 3px; color: #fff;
+            position: relative;
+        }
+        .section-title::after {
+            content: ''; position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%);
+            width: 50px; height: 3px; background: var(--primary); box-shadow: 0 0 10px var(--primary);
+        }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 35px; }
+        
+        .card {
+            background: var(--glass); border: 1px solid var(--border);
+            padding: 45px; border-radius: 24px; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        .card:hover { 
+            transform: translateY(-12px) scale(1.02); 
+            border-color: var(--primary); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 20px rgba(0, 242, 255, 0.2); 
+        }
+
+        .btn {
+            padding: 16px 32px; border-radius: 12px; font-weight: 700;
+            text-transform: uppercase; cursor: pointer; transition: 0.3s;
+            text-decoration: none; display: inline-block; border: none;
+            font-family: 'Orbitron', sans-serif; font-size: 0.75rem;
+            letter-spacing: 2px; width: 100%; text-align: center;
+        }
+        .btn-primary { 
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: #000; box-shadow: var(--neon-shadow);
+        }
+
+        .status-widget {
+            position: fixed; bottom: 25px; left: 25px;
+            background: var(--glass); padding: 10px 20px;
+            border-radius: 50px; border: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px; font-family: 'Orbitron'; font-size: 0.7rem;
+            z-index: 1000;
+        }
+        .dot { width: 8px; height: 8px; background: #00ff88; border-radius: 50%; box-shadow: 0 0 10px #00ff88; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        .search-bar {
+            width: 100%; padding: 18px 25px; background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border); border-radius: 15px; color: #fff;
+            font-size: 1rem; outline: none; transition: 0.3s; font-family: 'Rajdhani';
+            margin-bottom: 50px;
+        }
+
+        [data-aos] { opacity: 0; transform: translateY(40px); transition: 1s cubic-bezier(0.22, 1, 0.36, 1); }
+        [data-aos].active { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 3rem; letter-spacing: 4px; }
+            nav { padding: 15px 5%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    <nav>
+        <a href="index.html" class="logo">NEBULA DRIFT</a>
+        <div class="audio-ctrl" onclick="toggleAudio()">
+            <i id="audio-icon" class="fas fa-volume-mute"></i>
+            <span style="font-family: 'Orbitron'; font-size: 0.6rem; letter-spacing: 1px;">AMBIENT: <span id="audio-status">OFF</span></span>
+        </div>
+    </nav>
+
+    <header>
+        <h1 id="hero-name" data-aos>Nebula Drift Studios</h1>
+        <div style="width: 100px; height: 2px; background: var(--secondary); margin-bottom: 30px;" data-aos></div>
+    </header>
+
+    <div class="container">
+        <section id="downloads" data-aos>
+            <h2 class="section-title">PROJECTS</h2>
+            <div class="grid" id="stable-grid"></div>
+        </section>
+
+        <section id="community" style="margin-top: 150px;" data-aos>
+            <h2 class="section-title">COMMUNITY FEED</h2>
+            <input type="text" id="postSearch" class="search-bar" placeholder="Search transmissions..." onkeyup="filterPosts()">
+            <div class="grid" id="community-grid"></div>
+        </section>
+    </div>
+
+    <div class="status-widget">
+        <div class="dot"></div>
+        <span>DATA LINK: <span id="srv-status" style="color: #00ff88;">ESTABLISHED</span></span>
+    </div>
+
+    <audio id="ambient-player" loop></audio>
+
+    <script>
+        let allPosts = [];
+        const player = document.getElementById('ambient-player');
+        let isPlaying = localStorage.getItem('audio_playing') === 'true';
+
+        async function init() {
+            try {
+                const response = await fetch('data.json');
+                const data = await response.json();
+
+                // Setup Audio
+                if(data.projectInfo.ambientTrack) {
+                    player.src = data.projectInfo.ambientTrack;
+                    syncAudio();
+                }
+
+                // Render Games
+                const stableGrid = document.getElementById('stable-grid');
+                stableGrid.innerHTML = data.games.map(g => `
+                    <div class="card">
+                        <i class="fab fa-windows" style="font-size: 3rem; color: var(--primary); margin-bottom: 20px; display: block;"></i>
+                        <h3 style="font-family: 'Orbitron'; margin-bottom: 10px;">${g.name}</h3>
+                        <p style="color: #8a8a9a; margin-bottom: 20px;">${g.desc}</p>
+                        <div style="display:flex; justify-content: space-between; margin-bottom: 20px; font-size: 0.8rem; color: var(--primary); font-family: Orbitron;">
+                            <span>V ${g.editions.stable.ver}</span>
+                            <span>${g.editions.stable.size}</span>
+                        </div>
+                        <a href="game-${g.id}.html" class="btn btn-primary">Przejdź do strony gry</a>
+                    </div>
+                `).join('');
+
+                const localData = JSON.parse(localStorage.getItem('vortex_posts')) || [];
+                allPosts = [...data.initialPosts, ...localData].reverse();
+                renderPosts(allPosts);
+
+            } catch (e) {
+                document.getElementById('srv-status').innerText = "OFFLINE";
+                document.getElementById('srv-status').style.color = "#ff0055";
+            }
+        }
+
+        // --- PERSISTENT AUDIO LOGIC ---
+        function syncAudio() {
+            const savedTime = localStorage.getItem('audio_time');
+            if (savedTime) player.currentTime = parseFloat(savedTime);
+            if (isPlaying) player.play().catch(() => { isPlaying = false; updateAudioUI(); });
+            updateAudioUI();
+        }
+
+        setInterval(() => { if (!player.paused) localStorage.setItem('audio_time', player.currentTime); }, 1000);
+
+        function toggleAudio() {
+            isPlaying ? player.pause() : player.play();
+            isPlaying = !isPlaying;
+            localStorage.setItem('audio_playing', isPlaying);
+            updateAudioUI();
+        }
+
+        function updateAudioUI() {
+            document.getElementById('audio-status').innerText = isPlaying ? "ON" : "OFF";
+            document.getElementById('audio-icon').className = isPlaying ? "fas fa-volume-up" : "fas fa-volume-mute";
+        }
+
+        function renderPosts(posts) {
+            const grid = document.getElementById('community-grid');
+            grid.innerHTML = posts.map(p => `
+                <div class="card" style="padding: 30px;">
+                    <span style="font-size: 0.7rem; color: var(--secondary); font-family: Orbitron;">@${p.author}</span>
+                    <h4 style="font-family: Orbitron; margin: 10px 0; color: var(--primary);">${p.title}</h4>
+                    <p style="font-size: 0.9rem; line-height: 1.4;">${p.content}</p>
+                </div>
+            `).join('');
+        }
+
+        function filterPosts() {
+            const term = document.getElementById('postSearch').value.toLowerCase();
+            const filtered = allPosts.filter(p => p.title.toLowerCase().includes(term) || p.author.toLowerCase().includes(term));
+            renderPosts(filtered);
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('[data-aos]').forEach(el => observer.observe(el));
+
+        init();
+    </script>
+</body>
+</html>

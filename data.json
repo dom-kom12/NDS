@@ -1,0 +1,99 @@
+{
+  "projectInfo": {
+    "name": "Nebula Drift Studios",
+    "serverStatus": "online",
+    "playersOnline": 1240,
+    "ambientTrack": "assets/audios/music.mp3"
+  },
+  "games": [
+    {
+      "id": 1,
+      "name": "NEON HORIZON",
+      "desc": "Cyberpunkowy RPG akcji z otwartym światem i zaawansowaną fizyką driftu.",
+      "requirements": {
+        "min": { "cpu": "i5-8400", "gpu": "GTX 1060", "ram": "8 GB" },
+        "rec": { "cpu": "i7-10700K", "gpu": "RTX 3070", "ram": "16 GB" }
+      },
+      "editions": {
+        "stable": {
+          "ver": "brak",
+          "path": "assets/games/neon-horizon/stable/neon_v124.exe",
+          "size": "NULL GB",
+          "status": "Recommended"
+        },
+        "beta": {
+          "ver": "brak",
+          "path": "assets/games/neon-horizon/beta/neon_beta.exe",
+          "size": "NULL GB",
+          "status": "Testing DLSS 4"
+        },
+        "alpha": {
+          "ver": "brak",
+          "path": "assets/games/neon-horizon/alpha/neon_alpha.exe",
+          "size": "NULL GB",
+          "status": "Experimental Physics"
+        }
+      },
+      "changelog": [
+        { "ver": "1.2.4", "changes": ["Wsparcie dla DLSS 3.5", "Poprawki misji 'Midnight Run'"] },
+        { "ver": "1.2.0", "changes": ["System tuningu", "Nowa dzielnica: Sector 7"] }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "VORTEX RACER",
+      "desc": "Antygrawitacyjne wyścigi na skraju czarnej dziury z niszczycielskim modelem uszkodzeń.",
+      "requirements": {
+        "min": { "cpu": "i3-10100", "gpu": "GTX 1050 Ti", "ram": "4 GB" },
+        "rec": { "cpu": "i5-12600", "gpu": "RTX 3060", "ram": "12 GB" }
+      },
+      "editions": {
+        "stable": {
+          "ver": "brak",
+          "path": "assets/games/vortex/stable/vortex_final.exe",
+          "size": "NULL GB",
+          "status": "Tournament Ready"
+        },
+        "beta": {
+          "ver": "brak",
+          "path": "assets/games/vortex/beta/vortex_beta.exe",
+          "size": "NULL GB",
+          "status": "Testing Multiplayer"
+        }
+      },
+      "changelog": [
+        { "ver": "0.9.5", "changes": ["Nowa trasa: Event Horizon", "Model uszkodzeń pancerza"] }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "STELLAR DRIFT",
+      "desc": "Symulator lotu międzygwiezdnego skupiony na precyzyjnym manewrowaniu w pasach asteroid.",
+      "requirements": {
+        "min": { "cpu": "i5-6600", "gpu": "GTX 1660", "ram": "8 GB" },
+        "rec": { "cpu": "i9-12900K", "gpu": "RTX 4080", "ram": "32 GB" }
+      },
+      "editions": {
+        "stable": {
+          "ver": "brak",
+          "path": "assets/games/stellar/stable/stellar_v2.exe",
+          "size": "NULL GB",
+          "status": "Official Release"
+        },
+        "alpha": {
+          "ver": "brak",
+          "path": "assets/games/stellar/alpha/stellar_alpha.exe",
+          "size": "NULL GB",
+          "status": "Volumetric Nebulas Test"
+        }
+      },
+      "changelog": [
+      ""
+      ]
+    }
+  ],
+  "initialPosts": [
+    { "author": "Nebula_Admin", "title": "Beta Access Open", "content": "Wersja Beta Neon Horizon jest już dostępna do testów.", "date": "2026-02-01" },
+    { "author": "Nebula_Admin", "title": "Stellar Drift Update", "content": "Wersja Alpha Stellar Drift otrzymała wsparcie dla wolumetrycznych mgławic.", "date": "2026-01-28" }
+  ]
+}

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nebula Drift Studios | Game Uplink</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('SW Active'))
+                    .catch(err => console.log('SW Error', err));
+            });
+        }
+    </script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #00f2ff;
+            --secondary: #7000ff;
+            --alpha: #ff0055;
+            --bg: #050505;
+            --glass: rgba(15, 15, 25, 0.85);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background-color: var(--bg); color: #fff; 
+            font-family: 'Rajdhani', sans-serif; overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .bg-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, #0d0d1a 0%, #050505 100%); z-index: -1; }
+
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 8%; background: var(--glass); backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border); position: fixed; width: 100%; z-index: 1000;
+        }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 900; text-decoration: none; color: #fff; letter-spacing: 2px; transition: 0.3s; }
+        .logo:hover { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+        .audio-ctrl {
+            display: flex; align-items: center; gap: 12px;
+            background: rgba(255,255,255,0.05); padding: 8px 18px;
+            border-radius: 50px; border: 1px solid var(--border);
+            cursor: pointer; transition: 0.3s;
+        }
+        .audio-ctrl:hover { background: rgba(255,255,255,0.1); border-color: var(--primary); }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 120px 20px 60px; }
+
+        .game-header { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-bottom: 60px; }
+        .game-info h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(2rem, 5vw, 3.5rem); text-transform: uppercase; margin-bottom: 20px; background: linear-gradient(to right, #fff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .game-desc { font-size: 1.1rem; color: #aaa; margin-bottom: 30px; }
+
+        .section-title { font-family: 'Orbitron'; font-size: 1.3rem; letter-spacing: 4px; margin: 60px 0 30px; text-align: center; color: var(--primary); text-transform: uppercase; }
+
+        .editions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .edition-card { background: var(--glass); border: 1px solid var(--border); padding: 30px; border-radius: 20px; transition: 0.4s; backdrop-filter: blur(10px); display: flex; flex-direction: column; position: relative; overflow: hidden; }
+        .edition-card:hover { transform: translateY(-10px); border-color: var(--primary); box-shadow: 0 10px 30px rgba(0, 242, 255, 0.1); }
+        
+        .tag { display: inline-block; padding: 4px 12px; border-radius: 5px; font-family: 'Orbitron'; font-size: 0.65rem; margin-bottom: 15px; text-transform: uppercase; font-weight: bold; width: fit-content; }
+        
+        .btn-launch { 
+            margin-top: 20px; padding: 14px; border-radius: 10px; text-align: center; 
+            text-decoration: none; font-family: 'Orbitron'; font-size: 0.8rem; font-weight: bold; 
+            color: #fff; transition: 0.3s; border: none; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-launch:hover { filter: brightness(1.2); transform: scale(1.02); }
+
+        .req-container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; background: rgba(255,255,255,0.02); padding: 40px; border-radius: 20px; border: 1px solid var(--border); }
+        .req-box h4 { font-family: 'Orbitron'; color: var(--primary); margin-bottom: 15px; font-size: 0.9rem; letter-spacing: 2px; }
+        .req-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px; }
+        .req-item span:last-child { color: var(--primary); font-weight: bold; }
+
+        .changelog-list { display: flex; flex-direction: column; gap: 20px; }
+        .change-entry { border-left: 3px solid var(--secondary); padding-left: 20px; background: rgba(255,255,255,0.02); padding: 20px; border-radius: 0 15px 15px 0; }
+        .change-entry h5 { font-family: 'Orbitron'; color: var(--primary); margin-bottom: 10px; }
+        .change-entry ul { list-style: none; color: #888; font-size: 0.9rem; }
+        .change-entry li { margin-bottom: 5px; display: flex; gap: 10px; }
+        .change-entry li::before { content: '>'; color: var(--secondary); font-weight: bold; }
+
+        @media (max-width: 768px) { .game-header, .req-container { grid-template-columns: 1fr; } .container { padding-top: 100px; } }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    <nav>
+        <a href="index.html" class="logo"><i class="fas fa-chevron-left"></i> NEBULA HUB</a>
+        <div class="audio-ctrl" onclick="toggleAudio()">
+            <i id="audio-icon" class="fas fa-volume-mute"></i>
+            <span style="font-family: 'Orbitron'; font-size: 0.6rem; letter-spacing: 1px;"><span id="audio-status">OFF</span></span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header class="game-header">
+            <div class="game-info">
+                <h1 id="game-name">Initializing...</h1>
+                <p class="game-desc" id="game-desc"></p>
+            </div>
+            <div style="background: linear-gradient(45deg, var(--secondary), var(--primary)); height: 280px; border-radius: 30px; opacity: 0.15; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);">
+                <i class="fas fa-microchip" style="font-size: 6rem; color: var(--primary); filter: drop-shadow(0 0 20px var(--primary));"></i>
+            </div>
+        </header>
+
+        <div id="stable-section" style="display: none;">
+            <h2 class="section-title">Stable Link</h2>
+            <div class="editions-grid" id="stable-grid"></div>
+        </div>
+
+        <div id="beta-section" style="display: none;">
+            <h2 class="section-title">Beta Access</h2>
+            <div class="editions-grid" id="beta-grid"></div>
+        </div>
+
+        <div id="alpha-section" style="display: none;">
+            <h2 class="section-title" style="color: var(--alpha);">Alpha Stream</h2>
+            <div class="editions-grid" id="alpha-grid"></div>
+        </div>
+
+        <h2 class="section-title">Hardware Profile</h2>
+        <div class="req-container" id="requirements-box"></div>
+
+        <h2 class="section-title">Transmission Logs</h2>
+        <div class="changelog-list" id="changelog-box"></div>
+    </div>
+
+    <audio id="ambient-player" loop></audio>
+
+    <script>
+        // UWAGA: Zmień ten GAME_ID dla każdego pliku (np. game-1.html ma 1, game-2.html ma 2)
+        const GAME_ID = 3; 
+        const player = document.getElementById('ambient-player');
+        let isPlaying = localStorage.getItem('audio_playing') === 'true';
+
+        async function initGamePage() {
+            try {
+                const response = await fetch('data.json');
+                const data = await response.json();
+                const game = data.games.find(g => g.id === GAME_ID);
+
+                if(!game) {
+                    document.getElementById('game-name').innerText = "Game Not Found";
+                    return;
+                }
+
+                // Audio Setup
+                if(data.projectInfo.ambientTrack) {
+                    player.src = data.projectInfo.ambientTrack;
+                    syncAudio();
+                }
+
+                document.getElementById('game-name').innerText = game.name;
+                document.getElementById('game-desc').innerText = game.desc;
+
+                const createCard = (type, info) => {
+                    const theme = getTheme(type);
+                    return `
+                        <div class="edition-card">
+                            <span class="tag" style="background: ${theme.bg}; color: ${theme.text};">${type}</span>
+                            <h3 style="font-family: 'Orbitron'; margin-bottom: 5px;">Build ${info.ver}</h3>
+                            <p style="color:#666; font-size: 0.85rem; margin-bottom: 20px;">${info.status}</p>
+                            <div style="font-size: 0.75rem; color: #444; border-top: 1px solid var(--border); padding-top: 15px;">
+                                <i class="fas fa-database"></i> PKG SIZE: ${info.size}
+                            </div>
+                            <button onclick="launchGame(${GAME_ID})" class="btn-launch" style="background: ${theme.grad}">
+                                <i class="fas fa-bolt"></i> Initialize Uplink
+                            </button>
+                        </div>`;
+                };
+
+                // Render Sections
+                if(game.editions.stable) { document.getElementById('stable-section').style.display = 'block'; document.getElementById('stable-grid').innerHTML = createCard('stable', game.editions.stable); }
+                if(game.editions.beta) { document.getElementById('beta-section').style.display = 'block'; document.getElementById('beta-grid').innerHTML = createCard('beta', game.editions.beta); }
+                if(game.editions.alpha) { document.getElementById('alpha-section').style.display = 'block'; document.getElementById('alpha-grid').innerHTML = createCard('alpha', game.editions.alpha); }
+
+                // Requirements
+                document.getElementById('requirements-box').innerHTML = `
+                    <div class="req-box">
+                        <h4>MINIMUM_SPEC</h4>
+                        ${Object.entries(game.requirements.min).map(([k,v])=>`<div class="req-item"><span>${k.toUpperCase()}</span><span>${v}</span></div>`).join('')}
+                    </div>
+                    <div class="req-box">
+                        <h4>OPTIMAL_SPEC</h4>
+                        ${Object.entries(game.requirements.rec).map(([k,v])=>`<div class="req-item"><span>${k.toUpperCase()}</span><span>${v}</span></div>`).join('')}
+                    </div>`;
+
+                // Changelog
+                document.getElementById('changelog-box').innerHTML = game.changelog.map(log => `
+                    <div class="change-entry">
+                        <h5>Build ${log.ver}</h5>
+                        <ul>${log.changes.map(c => `<li>${c}</li>`).join('')}</ul>
+                    </div>`).join('');
+
+            } catch (e) { console.error("Initialization failed:", e); }
+        }
+
+        // LAUNCHER INTEGRATION
+        function launchGame(id) {
+            console.log("Launching Nebula Protocol for ID:", id);
+            window.location.href = `nebula://launch/${id}`;
+
+            // Sprawdzenie czy Launcher jest zainstalowany
+            setTimeout(() => {
+                if (document.hasFocus()) {
+                    if(confirm("Launcher Nebula Drift nie odpowiedział. Czy chcesz pobrać instalator?")) {
+                        window.location.href = "setup.exe"; // Tu podaj link do instalatora launchera
+                    }
+                }
+            }, 2500);
+        }
+
+        // AUDIO SYSTEM
+        function syncAudio() {
+            const savedTime = localStorage.getItem('audio_time');
+            if (savedTime) player.currentTime = parseFloat(savedTime);
+            if (isPlaying) player.play().catch(() => { isPlaying = false; updateAudioUI(); });
+            updateAudioUI();
+        }
+        
+        setInterval(() => { if (!player.paused) localStorage.setItem('audio_time', player.currentTime); }, 1000);
+        
+        function toggleAudio() { 
+            isPlaying ? player.pause() : player.play(); 
+            isPlaying = !isPlaying; 
+            localStorage.setItem('audio_playing', isPlaying); 
+            updateAudioUI(); 
+        }
+
+        function updateAudioUI() { 
+            document.getElementById('audio-status').innerText = isPlaying ? "ON" : "OFF"; 
+            document.getElementById('audio-icon').className = isPlaying ? "fas fa-volume-up" : "fas fa-volume-mute"; 
+        }
+
+        function getTheme(type) {
+            const themes = { 
+                stable: { bg: 'rgba(0, 242, 255, 0.1)', text: '#00f2ff', grad: 'linear-gradient(90deg, #00f2ff, #0072ff)' }, 
+                beta: { bg: 'rgba(112, 0, 255, 0.1)', text: '#7000ff', grad: 'linear-gradient(90deg, #7000ff, #4400aa)' }, 
+                alpha: { bg: 'rgba(255, 0, 85, 0.1)', text: '#ff0055', grad: 'linear-gradient(90deg, #ff0055, #990022)' } 
+            };
+            return themes[type] || themes.stable;
+        }
+
+        initGamePage();
+    </script>
+</body>
+</html>
